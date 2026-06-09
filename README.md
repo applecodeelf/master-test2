@@ -39,6 +39,29 @@ Run from this folder:
 python -m aipack examples/essay.txt
 ```
 
+## Web UI
+
+Start the local web version:
+
+```sh
+python -m aipack.web
+```
+
+Open on the same phone:
+
+```text
+http://127.0.0.1:8765
+```
+
+The web UI supports:
+
+- paste text
+- select local text files
+- choose analysis mode
+- generate context
+- copy result
+- download `AI_CONTEXT.md`
+
 Debug log:
 
 ```sh
