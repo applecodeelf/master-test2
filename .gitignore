@@ -1,0 +1,7 @@
+AI_CONTEXT.md
+__pycache__/
+.venv/
+node_modules/
+dist/
+build/
+.env

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "app.py", line 18, in <module>
+    run_server()
+  File "server.py", line 42, in run_server
+    socket.bind(("0.0.0.0", 8080))
+OSError: [Errno 98] Address already in use
