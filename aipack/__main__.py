@@ -229,7 +229,7 @@ def build_report(
         "",
         "## What To Ask AI",
         "",
-        prompt_for_mode(mode),
+        prompt_for_mode(mode, combined_text),
         "",
         "## Signals",
         "",
@@ -280,22 +280,36 @@ def mode_title(mode: str) -> str:
     }.get(mode, "AI Context Pack")
 
 
-def prompt_for_mode(mode: str) -> str:
-    prompts = {
-        "text": "Please analyze the included text, summarize the key points, identify gaps or contradictions, and suggest concrete next steps.",
-        "writing": "Please review this writing for structure, clarity, logic, grammar, tone, and audience fit. Give specific edits before rewriting anything.",
-        "debug": "Please diagnose the error from the logs and context. Identify the most likely root causes, rank them, and give minimal commands or code changes to verify.",
-        "code": "Please understand this code context, identify the project structure, risks, likely bugs, and the smallest safe implementation path for the user's request.",
-        "content": "Please review this content for audience fit, headline strength, AI-sounding phrases, weak logic, and practical improvements. Keep the author's intent.",
-    }
+def prompt_for_mode(mode: str, text: str = "") -> str:
+    if looks_chinese(text):
+        prompts = {
+            "text": "请分析下面的内容，概括重点，指出不清楚或逻辑不足的地方，并给出具体下一步建议。",
+            "writing": "请从结构、表达、逻辑、语病、语气和读者感受几个方面审阅这篇文字。先指出具体问题，再给修改建议。",
+            "debug": "请根据下面的报错和上下文排查问题。按可能性排序列出原因，并给出最小验证命令或修改建议。",
+            "code": "请理解下面的代码上下文，指出项目结构、潜在风险、可能 bug，以及完成用户目标的最小安全改法。",
+            "content": "请审阅下面的内容，分析受众、标题/开头吸引力、AI 味、逻辑薄弱点，并给出可执行的优化建议。",
+        }
+    else:
+        prompts = {
+            "text": "Please analyze the included text, summarize the key points, identify gaps or contradictions, and suggest concrete next steps.",
+            "writing": "Please review this writing for structure, clarity, logic, grammar, tone, and audience fit. Give specific edits before rewriting anything.",
+            "debug": "Please diagnose the error from the logs and context. Identify the most likely root causes, rank them, and give minimal commands or code changes to verify.",
+            "code": "Please understand this code context, identify the project structure, risks, likely bugs, and the smallest safe implementation path for the user's request.",
+            "content": "Please review this content for audience fit, headline strength, AI-sounding phrases, weak logic, and practical improvements. Keep the author's intent.",
+        }
     return f"> {prompts.get(mode, prompts['text'])}"
 
 
 def signals_for_text(text: str, mode: str) -> list[str]:
     lines = []
     words = re.findall(r"\w+", text)
+    chinese_chars = re.findall(r"[\u4e00-\u9fff]", text)
     lines.append(f"- Word-like tokens: {len(words)}")
+    if chinese_chars:
+        lines.append(f"- Chinese characters: {len(chinese_chars)}")
     lines.append(f"- Lines: {len(text.splitlines())}")
+    if len(text.strip()) < 50:
+        lines.append("- Short content warning: the input is very short, so AI can only give limited analysis unless more context is provided.")
 
     if mode in {"writing", "content"}:
         cliches = count_matches(text, [r"首先", r"其次", r"最后", r"总之", r"综上所述", r"值得注意的是"])
@@ -310,6 +324,11 @@ def signals_for_text(text: str, mode: str) -> list[str]:
         lines.append(f"- Code markers: {code_markers}")
 
     return lines
+
+
+def looks_chinese(text: str) -> bool:
+    chinese_chars = len(re.findall(r"[\u4e00-\u9fff]", text))
+    return chinese_chars >= 4
 
 
 def count_matches(text: str, patterns: list[str]) -> int:
