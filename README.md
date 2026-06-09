@@ -1,12 +1,42 @@
-# AIPack
+# master-test2
+
+This repository currently contains two small Termux-friendly tools:
+
+- `LLMProbe`: OpenAI-compatible API monitor and model tester
+- `AIPack`: text/log/code context pack generator
+
+## LLMProbe
+
+OpenAI-compatible API 监控工具。适合检测中转 API、模型列表、模型可用性和响应延迟。
+
+Start:
+
+```sh
+python -m llmprobe
+```
+
+Open:
+
+```text
+http://127.0.0.1:8788
+```
+
+Features:
+
+- add custom API name, base URL, API key, default model
+- save cards in browser `localStorage`
+- query `/v1/models`
+- ping `/v1/chat/completions`
+- show latency and error messages
+- copy safe config and model list
+
+API keys are stored in the browser and sent only to the local LLMProbe server for testing.
+
+## AIPack
 
 Turn any text, note, log, article, or code folder into an AI-ready context pack.
 
-中文定位：
-
-```text
-把任何文本、文件、日志或代码项目整理成 AI 能直接分析的上下文包。
-```
+中文定位：把任何文本、文件、日志或代码项目整理成 AI 能直接分析的上下文包。
 
 第一版不需要 API Key。它只在本地读取、脱敏、截断和整理内容，然后生成 `AI_CONTEXT.md`。
 
